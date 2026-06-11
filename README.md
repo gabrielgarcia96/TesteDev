@@ -25,6 +25,15 @@ Acessos:
 
 As migrations são aplicadas automaticamente na inicialização da API. Em produção, substitua a chave e as credenciais via variáveis de ambiente.
 
+### Testar pelo Swagger
+
+1. Acesse http://localhost:5136/swagger.
+2. Clique em **Authorize** e informe `sabemi-dev-key` no campo `ApiKey`.
+3. Abra `POST /webhooks/pagamento`, clique em **Try it out** e depois em **Execute**. O corpo já é exibido com um exemplo preenchido.
+4. Aguarde aproximadamente 2 segundos e consulte `GET /api/pagamentos` ou abra o dashboard.
+
+O Swagger envia a chave no header `ApiKey`; não adicione o nome do header ao valor, apenas `sabemi-dev-key`.
+
 ## Enviar um webhook
 
 ```bash

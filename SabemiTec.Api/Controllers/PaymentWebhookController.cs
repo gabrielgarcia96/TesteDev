@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SabemiTec.Application.DTO;
 using SabemiTec.Application.Interfaces;
 using SabemiTec.Application.Results;
+using SabemiTec.Api.Swagger;
 
 namespace SabemiTec.Api.Controllers;
 
@@ -13,6 +14,7 @@ public sealed class PaymentWebhookController(
     IConfiguration configuration) : ControllerBase
 {
     [HttpPost]
+    [WebhookApiKey]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
