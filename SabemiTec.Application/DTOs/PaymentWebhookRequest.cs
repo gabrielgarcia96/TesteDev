@@ -1,17 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Text.Json.Serialization;
 
-namespace SabemiTec.Application.DTO
+namespace SabemiTec.Application.DTO;
+
+public sealed class PaymentWebhookRequest
 {
-   public class PaymentWebhookRequest
-    {
-        public string? IdTransacao { get; set; }
-        public string? IdContrato { get; set; }
-        public decimal Valor { get; set; }
-        public DateTime DataPagamento { get; set; }
-        public string? Status { get; set; }
-    }
+    [JsonPropertyName("id_transacao")]
+    public string? IdTransacao { get; init; }
+
+    [JsonPropertyName("id_contrato")]
+    public string? IdContrato { get; init; }
+
+    [JsonPropertyName("valor")]
+    public decimal Valor { get; init; }
+
+    [JsonPropertyName("data_pagamento")]
+    public DateTime DataPagamento { get; init; }
+
+    [JsonPropertyName("status")]
+    public string? Status { get; init; }
 }
