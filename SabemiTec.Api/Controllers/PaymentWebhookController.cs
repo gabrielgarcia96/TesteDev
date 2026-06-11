@@ -1,41 +1,64 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
 using SabemiTec.Application.DTO;
 using SabemiTec.Application.Interfaces;
+using SabemiTec.Application.Results;
 
 namespace SabemiTec.Api.Controllers;
 
 [ApiController]
 [Route("webhooks/pagamento")]
-public class PaymentWebhookController : ControllerBase
+public sealed class PaymentWebhookController(
+    IReceivePaymentWebhookUseCase useCase,
+    IConfiguration configuration) : ControllerBase
 {
-    private readonly IReceivePaymentWebhookUseCase _useCase;
-    private readonly IConfiguration _configuration;
-
-    public PaymentWebhookController(
-        IReceivePaymentWebhookUseCase useCase,
-        IConfiguration configuration)
-    {
-        _useCase = useCase;
-        _configuration = configuration;
-    }
-
     [HttpPost]
-    public async Task<IActionResult> Receive([FromBody] PaymentWebhookRequest request)
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Receive(
+        [FromBody] JsonElement payload,
+        CancellationToken cancellationToken)
     {
+        var expectedKey = configuration["Webhook:ApiKey"];
         var apiKey = Request.Headers["ApiKey"].FirstOrDefault();
-        var expectedKey = _configuration["Webhook:ApiKey"];
 
-        if (apiKey != expectedKey)
-            return Unauthorized();
+        if (string.IsNullOrWhiteSpace(expectedKey) || apiKey != expectedKey)
+            return Unauthorized(new { message = "ApiKey ausente ou inválida." });
 
-        using var reader = new StreamReader(Request.Body);
-        var rawPayload = System.Text.Json.JsonSerializer.Serialize(request);
+        PaymentWebhookRequest? request;
+        try
+        {
+            request = payload.Deserialize<PaymentWebhookRequest>(new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+        }
+        catch (JsonException)
+        {
+            return BadRequest(new { message = "O JSON enviado possui campos com formato inválido." });
+        }
 
-        await _useCase.ExecuteAsync(request, rawPayload);
+        if (request is null)
+            return BadRequest(new { message = "Payload inválido." });
+
+        var result = await useCase.ExecuteAsync(
+            request, payload.GetRawText(), cancellationToken);
+
+        if (result == ReceivePaymentResult.Duplicate)
+        {
+            return Ok(new
+            {
+                message = "Evento já recebido anteriormente; nenhuma nova operação foi criada.",
+                duplicado = true
+            });
+        }
 
         return Accepted(new
         {
-            message = "Webhook recebido com sucesso"
+            message = "Webhook recebido e agendado para processamento.",
+            duplicado = false
         });
     }
 }

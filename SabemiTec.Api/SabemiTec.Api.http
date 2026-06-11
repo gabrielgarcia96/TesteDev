@@ -1,6 +1,19 @@
-@SabemiTec.Api_HostAddress = http://localhost:5136
+@host = http://localhost:5136
+@apiKey = sabemi-dev-key
 
-GET {{SabemiTec.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{host}}/webhooks/pagamento
+Content-Type: application/json
+ApiKey: {{apiKey}}
+
+{
+  "id_transacao": "TX-0001",
+  "id_contrato": "CONTRATO-100",
+  "valor": 249.90,
+  "data_pagamento": "2026-06-11T12:00:00Z",
+  "status": "Liquidado"
+}
 
 ###
+
+GET {{host}}/api/pagamentos?status=Sucesso&id_contrato=CONTRATO
+Accept: application/json

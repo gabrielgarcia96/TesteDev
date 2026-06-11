@@ -1,8 +1,12 @@
-﻿using SabemiTec.Application.DTO;
+using SabemiTec.Application.DTO;
+using SabemiTec.Application.Results;
 
 namespace SabemiTec.Application.Interfaces;
 
 public interface IReceivePaymentWebhookUseCase
 {
-    Task ExecuteAsync(PaymentWebhookRequest request, string rawPayload);
+    Task<ReceivePaymentResult> ExecuteAsync(
+        PaymentWebhookRequest request,
+        string rawPayload,
+        CancellationToken cancellationToken = default);
 }
